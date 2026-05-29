@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cake Magic by KK - Admin Dashboard</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body class="bg-[#FFF8F9] text-zinc-800 font-sans min-h-screen Selection-bg-rose-100 selection-text-rose-700 antialiased">
+    <div id="admin-app" class="relative">
+      
+      <!-- LOADING SCREEN SKELETON -->
+      <div id="app-loading" class="fixed inset-0 z-50 bg-[#FFF8F9] flex flex-col items-center justify-center transition-all duration-300">
+        <div class="relative flex flex-col items-center gap-4">
+          <div class="w-16 h-16 border-t-4 border-pink-500 border-solid rounded-full animate-spin"></div>
+          <p class="font-sans text-lg font-bold text-rose-500 tracking-tight animate-pulse">Authenticating Portal Access...</p>
+        </div>
+      </div>
+
+      <!-- TOAST NOTIFICATION CONTAINER -->
+      <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+      <!-- MODAL - ADMIN SIGN IN (Email/Password) -->
+      <div id="auth-overlay" class="fixed inset-0 z-40 bg-pink-100/30 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300" style="display: none;">
+        <div class="w-full max-w-sm bg-white/95 border border-rose-100/60 rounded-3xl p-8 shadow-2xl backdrop-blur-xl relative flex flex-col gap-6">
+          <div class="w-12 h-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md">
+            <!-- Sparkles/Lock Icon in SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </div>
+          <div class="text-center">
+            <h1 class="font-sans text-xl font-black bg-gradient-to-r from-rose-600 to-[#C5A059] bg-clip-text text-transparent uppercase tracking-wider">Bakery Control Core</h1>
+            <p class="text-[10px] text-zinc-400 mt-1 uppercase font-bold tracking-widest leading-none">Chef KK Secure Hub - Gojra, PK</p>
+          </div>
+
+          <form id="login-form" class="space-y-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold uppercase text-zinc-400 tracking-widest">Authorized Email</label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                class="p-3.5 text-xs border border-rose-100 rounded-xl bg-zinc-50/50 focus:outline-none focus:border-rose-400 transition-colors w-full"
+                placeholder="cakemagic@gmail.com"
+              />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold uppercase text-zinc-400 tracking-widest">Passcode Key</label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                class="p-3.5 text-xs border border-rose-100 rounded-xl bg-zinc-50/50 focus:outline-none focus:border-rose-450 focus:ring-0 transition-colors w-full tracking-widest text-center font-bold"
+                placeholder="••••••••"
+              />
+            </div>
+            
+            <button
+              type="submit"
+              class="w-full py-4 mt-2 bg-gradient-to-r from-rose-500 to-rose-400 hover:opacity-95 text-xs text-white uppercase tracking-widest font-black rounded-xl cursor-pointer transition-transform active:scale-97 shadow-lg shadow-rose-100/50"
+            >
+              Sign In to Workbench
+            </button>
+          </form>
+
+          <p class="text-[10px] text-zinc-400 text-center">Secure authentication session expires automatically after inactivity.</p>
+        </div>
+      </div>
+
+      <!-- MAIN APP BOARD (Screentime Layout) -->
+      <div id="main-layout" class="flex min-h-screen overflow-x-hidden" style="display: none;">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 bottom-0 z-30 w-64 bg-white border-r border-[#FFF0F2] flex flex-col justify-between transition-transform duration-300 -translate-x-full md:translate-x-0 shrink-0 h-screen">
+          <div class="flex flex-col gap-6 pt-6 px-5 flex-1 overflow-y-auto">
+            
+            <!-- Brand Badge -->
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full overflow-hidden border border-pink-100 p-0.5 bg-[#FFF0F2] shadow-sm shrink-0">
+                <img id="side-logo" class="w-full h-full object-cover rounded-full" alt="Logo">
+              </div>
+              <div class="min-w-0">
+                <span class="text-[9px] uppercase font-sans font-black tracking-widest text-[#C5A059] block">Master Control</span>
+                <span id="side-title" class="font-sans text-base font-black tracking-tight leading-none text-zinc-805">Cake Magic</span>
+              </div>
+            </div>
+
+            <!-- Nav Links List -->
+            <nav class="flex flex-col gap-1.5 mt-4">
+              <button data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl transition-all cursor-pointer">
+                <span>📊</span> Dashboard
+              </button>
+              <button data-tab="catalog" class="nav-btn flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl transition-all cursor-pointer">
+                <span>🎂</span> Cake Catalog
+              </button>
+              <button data-tab="orders" class="nav-btn flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl transition-all cursor-pointer">
+                <span>📝</span> General Orders
+              </button>
+              <button data-tab="custom-orders" class="nav-btn flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl transition-all cursor-pointer">
+                <span>✨</span> Custom Orders
+              </button>
+              <button data-tab="reviews" class="nav-btn flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl transition-all cursor-pointer">
+                <span>🌟</span> Reviews & Testimonials
+              </button>
+              <button data-tab="settings" class="nav-btn flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl transition-all cursor-pointer">
+                <span>⚙️</span> CMS Settings
+              </button>
+            </nav>
+          </div>
+
+          <!-- Bottom Session Controls -->
+          <div class="p-5 border-t border-[#FFF0F2] bg-pink-50/5 flex flex-col gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 uppercase flex items-center justify-center font-bold text-xs ring-4 ring-pink-500/10">KK</div>
+              <div class="min-w-0">
+                <span class="text-xs font-black truncate block text-zinc-800">Chef KK Studio</span>
+                <span id="con-badge" class="text-[9px] tracking-wide block leading-none font-bold"></span>
+              </div>
+            </div>
+            
+            <div class="flex gap-2">
+              <a href="/" class="flex-1 py-2 text-center border border-zinc-150 active:scale-97 hover:bg-zinc-50 rounded-lg text-[10px] font-bold uppercase transition-all">
+                Storefront ↗
+              </a>
+              <button id="signout-button" class="flex-1 py-2 bg-rose-50 text-rose-500 hover:bg-rose-100 active:scale-97 text-[10px] font-bold uppercase rounded-lg cursor-pointer transition-all">
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- TOP BAR & MAIN VIEW WORKSPACE -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-screen relative">
+          
+          <!-- TOP WORKSPACE NAVBAR -->
+          <header class="h-16 bg-white border-b border-[#FFF0F2] flex items-center justify-between px-6 sticky top-0 z-20 shrink-0">
+            <div class="flex items-center gap-3">
+              <button id="sidebar-toggle" class="md:hidden p-2 text-zinc-500 hover:bg-zinc-100 rounded-lg active:scale-95" title="Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+              </button>
+              <h2 id="view-title" class="font-sans text-lg font-black text-zinc-800 uppercase tracking-wider">General Overview</h2>
+            </div>
+
+            <!-- Actions row -->
+            <div id="alerts-hub" class="flex items-center gap-4">
+              <!-- Live Notification Popover Trigger -->
+              <div class="relative">
+                <button id="notif-bell" class="p-2.5 text-zinc-500 bg-zinc-50 border hover:bg-zinc-100 rounded-full transition-colors relative cursor-pointer active:scale-95">
+                  🔔
+                  <span id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white rounded-full text-[8px] font-black flex items-center justify-center animate-bounce shadow" style="display: none;">0</span>
+                </button>
+
+                <!-- Alerts Dropdown -->
+                <div id="notif-dropdown" class="absolute right-0 mt-2.5 w-80 bg-white/95 border border-pink-100 shadow-2xl rounded-2xl p-4 flex flex-col gap-3 backdrop-blur-md scale-95 opacity-0 pointer-events-none transition-all duration-200 origin-top-right z-55">
+                  <div class="flex justify-between items-center border-b pb-2">
+                    <span class="text-xs font-black uppercase text-zinc-500">Live Activity Feed</span>
+                    <button id="clear-notifs" class="text-[9px] uppercase font-bold text-rose-500 hover:underline">Dismiss All</button>
+                  </div>
+                  <div id="notif-list" class="max-h-60 overflow-y-auto flex flex-col gap-2 scrollbar-none text-[11px] text-zinc-400 py-1">
+                    <p class="text-center py-4 italic text-zinc-300">Awaiting bakery events...</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Real time server clock -->
+              <div class="hidden sm:flex flex-col text-right">
+                <span class="text-[9px] uppercase font-bold tracking-wider text-zinc-400">Live Server UTC</span>
+                <span id="clock" class="font-mono text-xs text-zinc-650 font-bold"></span>
+              </div>
+            </div>
+          </header>
+
+          <!-- SCREEN CONTENTS VIEWPORT -->
+          <main class="p-6 flex-1 bg-[#FFF8F9]/40 overflow-y-auto">
+            
+            <!-- SCREEN 1: DASHBOARD OVERVIEW -->
+            <section id="screen-dashboard" class="screen-view space-y-8">
+              
+              <!-- TOP INSIGHT SUMMARY BARS (Soft and Beautiful Cards with Delicate Borders) -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm hover:translate-y-[-2px] transition-transform duration-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Store Performance</span>
+                    <span class="p-2 bg-rose-50 text-rose-500 rounded-full text-base">💰</span>
+                  </div>
+                  <h3 id="stat-revenue" class="font-sans text-xl font-black text-rose-600 mt-3 tracking-tight">PKR 0</h3>
+                  <p class="text-[9px] text-zinc-400 mt-1 font-bold uppercase">Estimated Gross Revenue</p>
+                </div>
+
+                <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm hover:translate-y-[-2px] transition-transform duration-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Total Orders Placed</span>
+                    <span class="p-2 bg-rose-50 text-[#C5A059] rounded-full text-base">📂</span>
+                  </div>
+                  <h3 id="stat-orders" class="font-sans text-xl font-black text-zinc-800 mt-3 tracking-tight">0</h3>
+                  <p class="text-[9px] text-zinc-400 mt-1 font-bold uppercase">Orders registered in Gojra</p>
+                </div>
+
+                <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm hover:translate-y-[-2px] transition-transform duration-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Pending Attention</span>
+                    <span class="p-2 bg-amber-50 text-amber-500 rounded-full text-base">⚠️</span>
+                  </div>
+                  <h3 id="stat-pending" class="font-sans text-xl font-black text-amber-550 mt-3 tracking-tight">0</h3>
+                  <p class="text-[9px] text-zinc-400 mt-1 font-bold uppercase">Draft or Pending confirmation</p>
+                </div>
+
+                <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm hover:translate-y-[-2px] transition-transform duration-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Active Confectioneries</span>
+                    <span class="p-2 bg-blue-50 text-blue-500 rounded-full text-base">🎂</span>
+                  </div>
+                  <h3 id="stat-products" class="font-sans text-xl font-black text-zinc-800 mt-3 tracking-tight">0</h3>
+                  <p class="text-[9px] text-zinc-400 mt-1 font-bold uppercase">Items listed in Catalog</p>
+                </div>
+
+              </div>
+
+              <!-- SECONDARY STAT BREAKDOWNS row -->
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white/60 p-4 border border-rose-100/35 rounded-2xl flex items-center justify-between">
+                  <span class="text-xs text-zinc-500">✅ Confirmed</span>
+                  <span id="stat-confirmed" class="font-bold text-rose-500 text-sm">0</span>
+                </div>
+                <div class="bg-white/60 p-4 border border-rose-100/35 rounded-2xl flex items-center justify-between">
+                  <span class="text-xs text-zinc-500">🥣 Preparing</span>
+                  <span id="stat-preparing" class="font-bold text-zinc-800 text-sm">0</span>
+                </div>
+                <div class="bg-white/60 p-4 border border-rose-100/35 rounded-2xl flex items-center justify-between">
+                  <span class="text-xs text-zinc-500">🚚 Out for Delivery</span>
+                  <span id="stat-delivery" class="font-bold text-zinc-800 text-sm">0</span>
+                </div>
+                <div class="bg-white/60 p-4 border border-rose-100/35 rounded-2xl flex items-center justify-between">
+                  <span class="text-xs text-zinc-500">❌ Cancelled</span>
+                  <span id="stat-cancelled" class="font-bold text-zinc-400 text-sm">0</span>
+                </div>
+              </div>
+
+              <!-- GRAPH & LIVE RECENT TRANSACTION WORKBENCH -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Recent Transactions Area -->
+                <div class="lg:col-span-8 bg-white border border-[#FFF0F2] rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                  <div class="flex justify-between items-center border-b pb-3 border-pink-50/20">
+                    <div>
+                      <h4 class="font-sans text-base font-black uppercase tracking-wider text-zinc-800">Recent Order Flows</h4>
+                      <p class="text-[10px] text-zinc-400 mt-1 uppercase font-bold tracking-wider">Fast moderation checks</p>
+                    </div>
+                    <button data-goto="orders" class="p-2 py-1 text-[10px] uppercase font-bold text-rose-500 hover:bg-rose-50 rounded-lg">View All Orders →</button>
+                  </div>
+
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                      <thead>
+                        <tr class="text-zinc-400 border-b border-[#FFF0F2] text-[10px] uppercase tracking-wider">
+                          <th class="py-3 px-2">ID</th>
+                          <th class="py-3">Customer</th>
+                          <th class="py-3">Date</th>
+                          <th class="py-3">Total</th>
+                          <th class="py-3">Status</th>
+                          <th class="py-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="recent-orders-rows" class="divide-y divide-zinc-50">
+                        <tr>
+                          <td colspan="6" class="py-8 text-center text-zinc-300 italic">No transactions processed this turn...</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Recent Customers reviews feedback -->
+                <div class="lg:col-span-4 bg-white border border-[#FFF0F2] rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                  <div class="border-b pb-3 border-zinc-100">
+                    <h4 class="font-sans text-base font-black uppercase tracking-wider text-zinc-800">Moderation Feed</h4>
+                    <p class="text-[10px] text-zinc-400 mt-1 uppercase font-bold tracking-wider">Recent testimonies filed</p>
+                  </div>
+                  <div id="recent-reviews-feed" class="flex flex-col gap-4 overflow-y-auto max-h-[350px] scrollbar-none pr-1">
+                    <p class="text-center py-10 italic text-zinc-300">No recent reviews logged...</p>
+                  </div>
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- SCREEN 2: PRODUCT MANAGEMENT -->
+            <section id="screen-catalog" class="screen-view space-y-8" style="display: none;">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Creator Form -->
+                <div class="lg:col-span-5 bg-white border border-rose-100/60 rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                  <div>
+                    <h4 id="prod-form-title" class="font-sans text-lg font-black leading-none text-zinc-800">Register Cake Recipe</h4>
+                    <p id="prod-form-subtitle" class="text-[10px] text-zinc-400 mt-1.5 uppercase font-bold tracking-wider">Dynamic Showcase catalog</p>
+                  </div>
+
+                  <form id="prod-create-form" class="space-y-4">
+                    <div class="grid grid-cols-1 gap-3">
+                      <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-bold uppercase text-zinc-450">Cake Name *</label>
+                        <input id="p-name" type="text" required class="p-3 text-xs border rounded-xl focus:outline-none focus:border-rose-450" placeholder="Red Velvet Velvetine">
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-3.5">
+                        <div class="flex flex-col gap-1">
+                          <label class="text-[9px] font-bold uppercase text-zinc-450">PKR Price *</label>
+                          <input id="p-price" type="number" required class="p-3 text-xs border rounded-xl focus:outline-none focus:border-rose-450" placeholder="2800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <label class="text-[9px] font-bold uppercase text-zinc-450">Category</label>
+                          <select id="p-category" class="p-3 text-xs border rounded-xl focus:outline-none bg-zinc-50/30">
+                            <option>Classic</option>
+                            <option>Wedding</option>
+                            <option>Chocolate</option>
+                            <option>Bento</option>
+                            <option>Traditional</option>
+                            <option>Birthday</option>
+                            <option>Anniversary</option>
+                            <option>Kids</option>
+                            <option>Customized</option>
+                            <option>Cupcakes</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-bold uppercase text-zinc-450">Bakery Description *</label>
+                        <textarea id="p-desc" required rows="2" class="p-3 text-xs border rounded-xl focus:outline-none resize-none focus:border-rose-450" placeholder="Freshly whipped luxury buttercream toppings..."></textarea>
+                      </div>
+
+                      <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-bold uppercase text-zinc-450">Supported Custom Flavors (split with commas)</label>
+                        <input id="p-flavors" type="text" class="p-3 text-xs border rounded-xl focus:outline-none focus:border-rose-450" value="Vanilla Fudge, Milky Cocoa, Caramel Pecan">
+                      </div>
+
+                      <div class="flex flex-col gap-1">
+                        <label class="text-[9px] font-bold uppercase text-zinc-450">Supported Weights in Lbs (split with commas)</label>
+                        <input id="p-weights" type="text" class="p-3 text-xs border rounded-xl focus:outline-none" value="1.5, 2, 3">
+                      </div>
+
+                      <!-- DRAG & DROP MULTIPLE OPTIONAL IMAGES -->
+                      <div class="flex flex-col gap-2">
+                        <label class="text-[9px] font-bold uppercase text-zinc-450">Product Images</label>
+                        <div id="drag-drop-zone" class="border-2 border-dashed border-pink-100 rounded-2xl p-6 text-center hover:bg-rose-50/20 active:bg-rose-100/10 cursor-pointer transition-colors relative">
+                          <p class="text-xs text-zinc-400 pointer-events-none">Drag & Drop cake photos here or <strong class="text-rose-500">Browse Files</strong></p>
+                          <input type="file" id="p-images-input" accept="image/*" multiple class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+
+                        <!-- Upload progress indicator -->
+                        <div id="upload-progress-wrapper" class="w-full bg-pink-50 rounded-full h-1.5 overflow-hidden" style="display: none;">
+                          <div id="upload-progress-bar" class="bg-gradient-to-r from-rose-500 to-pink-500 h-full w-0 transition-all duration-200"></div>
+                        </div>
+
+                        <!-- Images previews -->
+                        <div id="p-previews" class="flex flex-wrap gap-2 pt-2"></div>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 mt-4">
+                      <button id="p-submit-btn" type="submit" class="w-full py-4 bg-gradient-to-r from-[#C5A059] to-[#AD8438] hover:opacity-90 active:scale-97 text-xs font-bold uppercase tracking-wider text-white rounded-xl cursor-pointer shadow-md transition-all">
+                        Upload Product Registry
+                      </button>
+                      <button id="p-cancel-edit-btn" type="button" class="w-full py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-600 rounded-xl text-xs font-bold uppercase tracking-wider transition-all hidden active:scale-97">
+                        Cancel Edit Mode
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Catalog Grid Panel -->
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="flex justify-between items-center sm:flex-nowrap flex-wrap gap-3">
+                    <span class="text-xs font-black uppercase text-zinc-400">Listed Showcase Products (<span id="catalog-count">0</span>)</span>
+                    <input id="catalog-search" type="text" class="p-2 px-3 text-xs border rounded-xl w-full sm:max-w-xs focus:outline-none" placeholder="🔍 Search cakes...">
+                  </div>
+
+                  <!-- Category quick tabs filter button strip -->
+                  <div id="catalog-category-tabs" class="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none">
+                    <button data-cat="All" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-rose-500 text-white border-rose-500 shadow-sm">
+                      All
+                    </button>
+                    <button data-cat="Classic" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Classic
+                    </button>
+                    <button data-cat="Wedding" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Wedding
+                    </button>
+                    <button data-cat="Chocolate" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Chocolate
+                    </button>
+                    <button data-cat="Bento" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Bento
+                    </button>
+                    <button data-cat="Traditional" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Traditional
+                    </button>
+                    <button data-cat="Birthday" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Birthday
+                    </button>
+                    <button data-cat="Anniversary" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Anniversary
+                    </button>
+                    <button data-cat="Kids" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Kids
+                    </button>
+                    <button data-cat="Customized" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Customized
+                    </button>
+                    <button data-cat="Cupcakes" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase transition-all tracking-wider cursor-pointer border shrink-0 bg-white text-zinc-650 border-rose-100 hover:bg-rose-50/60">
+                      Cupcakes
+                    </button>
+                  </div>
+
+                  <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-1">
+                    <p class="text-zinc-300 italic text-center py-20 col-span-2">Syncing with storefront database...</p>
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+
+            <!-- SCREEN 3: GENERAL ORDERS SHEET -->
+            <section id="screen-orders" class="screen-view space-y-6" style="display: none;">
+              
+              <!-- Search, Filter & Controls Panel -->
+              <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:max-w-2xl">
+                  <input id="orders-search" type="text" class="p-3 text-xs border border-rose-50 focus:border-rose-400 rounded-xl w-full focus:outline-none" placeholder="🔍 Search customer, phone, address, flavor...">
+                  <select id="orders-filter-status" class="p-3 text-xs border border-rose-50 rounded-xl bg-zinc-50/20 text-zinc-650 focus:outline-none">
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Preparing">Preparing</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2 self-stretch md:self-auto shrink-0 justify-end">
+                  <span class="text-[10px] font-bold text-zinc-400 uppercase">Filtered orders:</span>
+                  <span id="filtered-orders-badge" class="px-3 py-1 text-xs bg-rose-50 text-rose-600 rounded-full font-bold">0</span>
+                </div>
+              </div>
+
+              <!-- Content logs -->
+              <div id="orders-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- filled dynamically by JS -->
+              </div>
+            </section>
+
+
+            <!-- SCREEN 4: CUSTOM CAKE ORDERS MANAGEMENT -->
+            <section id="screen-custom-orders" class="screen-view space-y-6" style="display: none;">
+              <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div>
+                  <h3 class="font-sans text-[14px] font-black leading-none uppercase tracking-wider text-zinc-800">Reference Design Request Workbench</h3>
+                  <p class="text-[10px] text-zinc-400 mt-1 uppercase font-bold tracking-wider">Chef KK bespoke creations reviews & Whatsapp integrations</p>
+                </div>
+                <div class="flex gap-2">
+                  <input id="custom-orders-search" type="text" class="p-2 px-3 text-xs border rounded-xl focus:outline-none" placeholder="Search bespoke client...">
+                </div>
+              </div>
+
+              <!-- Bespoke catalog -->
+              <div id="custom-orders-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamic custom requests -->
+              </div>
+            </section>
+
+
+            <!-- SCREEN 5: REVIEWS MODERATION & FEATURING -->
+            <section id="screen-reviews" class="screen-view space-y-6" style="display: none;">
+              <div class="bg-white border border-[#FFF0F2] rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                  <h3 class="font-sans text-[14px] font-black leading-none uppercase tracking-wider text-zinc-800">Feedback & Endorsement logs</h3>
+                  <p class="text-[10px] text-zinc-400 mt-1 uppercase font-bold tracking-wider">Approved reviews showcase instantly on customer page</p>
+                </div>
+                <div class="flex gap-2 font-bold text-[10px] uppercase text-zinc-400 items-center">
+                  <span>Pinning and approvals active</span>
+                </div>
+              </div>
+
+              <div id="reviews-mod-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- filled dynamically by JS -->
+              </div>
+            </section>
+
+
+            <!-- SCREEN 6: WEBSITE TEXT & CONFIG CMS -->
+            <section id="screen-settings" class="screen-view space-y-6" style="display: none;">
+              <div class="bg-white border border-[#FFF0F2] rounded-3xl p-6 shadow-sm flex flex-col gap-6 max-w-4xl">
+                <div>
+                  <h3 class="font-sans text-lg font-black leading-none text-zinc-800 uppercase tracking-wider">Dynamic Content Management System</h3>
+                  <p class="text-[10px] text-zinc-400 mt-1 uppercase font-bold tracking-wider">All changes sync instantly to direct visitor views</p>
+                </div>
+
+                <form id="cms-settings-form" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    <div class="flex flex-col gap-1.5 col-span-2">
+                      <label class="text-[9px] font-bold uppercase text-zinc-400">Hero Spotlight Title</label>
+                      <input id="cms-hero-title" type="text" class="p-3.5 text-xs border rounded-xl focus:border-rose-400 focus:outline-none font-sans font-black">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5 col-span-2">
+                      <label class="text-[9px] font-bold uppercase text-zinc-400">Hero Accent Description</label>
+                      <textarea id="cms-hero-subtitle" rows="2" class="p-3.5 text-xs border rounded-xl focus:border-rose-400 focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-[9px] font-bold uppercase text-zinc-400">Bakery Phone Line (Contact Info)</label>
+                      <input id="cms-phone" type="text" class="p-3.5 text-xs border rounded-xl focus:border-rose-400 focus:outline-none">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-[9px] font-bold uppercase text-zinc-400">Bakery WhatsApp Line (Ordering API)</label>
+                      <input id="cms-whatsapp" type="text" class="p-3.5 text-xs border rounded-xl focus:border-rose-400 focus:outline-none">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-[9px] font-bold uppercase text-zinc-400">Delivery Service Charge (PKR)</label>
+                      <input id="cms-delivery-fee" type="number" class="p-3.5 text-xs border rounded-xl focus:border-rose-400 focus:outline-none font-bold">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-[9px] font-bold uppercase text-zinc-400">Footer Attribution Text</label>
+                      <input id="cms-footer-text" type="text" class="p-3.5 text-xs border rounded-xl focus:border-rose-400 focus:outline-none">
+                    </div>
+
+                  </div>
+
+                  <button type="submit" class="px-8 py-4 mt-4 bg-rose-500 hover:bg-rose-600 text-xs text-white font-black uppercase tracking-wider rounded-xl cursor-pointer active:scale-97 shadow-lg shadow-rose-100/30 transition-all">
+                    Publish Dynamic Modifications
+                  </button>
+                </form>
+              </div>
+            </section>
+
+          </main>
+        </div>
+
+      </div>
+
+      <!-- PHOTO PREVIEW DETAILED BACKDROP-LIGHT BOX-MODAL (Zoom / Download referencing) -->
+      <div id="lightbox" class="fixed inset-0 z-55 bg-[#FFF8F2]/95 backdrop-blur-md flex items-center justify-center p-4 scale-95 opacity-0 pointer-events-none transition-all duration-300">
+        <button id="lightbox-close" class="absolute top-6 right-6 p-3 bg-rose-100/80 hover:bg-rose-200 hover:text-rose-700 rounded-full text-zinc-700 cursor-pointer active:scale-95 transition-all" title="Close" style="font-size: 20px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+          ✕
+        </button>
+        <div id="lightbox-content" class="relative max-w-4xl max-h-[85vh] flex flex-col gap-3">
+          <img id="lightbox-img" class="max-w-full max-h-[75vh] object-contain rounded-xl border border-rose-100/50 shadow-2xl" alt="Preview zoom">
+          <div class="flex justify-between items-center text-xs text-zinc-650 font-medium">
+            <span id="lightbox-caption">Bespoke Design zoom</span>
+            <a id="lightbox-download" class="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-400 font-bold uppercase transition-all" download="cake_magic_bespoke.png">
+              💾 Download cake shape metadata
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scripts modular load in Vite is typescript-friendly -->
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

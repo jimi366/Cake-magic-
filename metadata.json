@@ -1,0 +1,6 @@
+{
+  "name": "Cake Magic by KK",
+  "description": "A luxury custom cake bakery website for Cake Magic by KK operating exclusively in Gojra City, Pakistan. Features product cataloging, a custom order designer with image uploads, tracking, and integrated WhatsApp checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

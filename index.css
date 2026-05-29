@@ -1,0 +1,90 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+
+  --color-primary: #8a4853;
+  --color-secondary: #735c00;
+  --color-background-cream: #fefccf;
+  --color-surface-cream: #fefccf;
+  --color-surface-low: #f8f6c9;
+  --color-surface-highest: #e6e5b9;
+  --color-surface-lowest: #ffffff;
+  --color-on-surface: #1d1d03;
+  --color-on-surface-variant: #524345;
+  --color-rose-gold: #B76E79;
+  --color-gold-accent: #C5A059;
+}
+
+body {
+  background-color: #fefccf;
+  color: #1d1d03;
+}
+
+/* Custom Scrollbar Styles for Smooth Luxury Vibe */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(138, 72, 83, 0.2);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(138, 72, 83, 0.4);
+}
+
+/* Glassmorphic Effects */
+.glass-panel {
+  background: rgba(254, 252, 207, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .glass-panel {
+  background: rgba(29, 29, 3, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Luxury button glows */
+.btn-rose-glow {
+  box-shadow: 0 4px 20px -2px rgba(138, 72, 83, 0.35);
+}
+
+.btn-rose-glow:hover {
+  box-shadow: 0 8px 30px -4px rgba(138, 72, 83, 0.5);
+}
+
+.btn-gold-glow {
+  box-shadow: 0 4px 20px -2px rgba(197, 160, 89, 0.35);
+}
+
+.btn-gold-glow:hover {
+  box-shadow: 0 8px 30px -4px rgba(197, 160, 89, 0.5);
+}
+
+/* General Layout helpers */
+.glass-nav {
+  background: rgba(254, 252, 207, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hero-gradient {
+  background: linear-gradient(to bottom, rgba(254, 252, 207, 0.2), rgba(254, 252, 207, 0.9));
+}
+
+.rose-gold-gradient {
+  background: linear-gradient(135deg, #B76E79 0%, #D4AF37 100%);
+}
+

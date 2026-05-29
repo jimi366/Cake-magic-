@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A cake product catalog item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "category": { "type": "string" },
+        "rating": { "type": "number" },
+        "flavors": { "type": "array" },
+        "weights": { "type": "array" }
+      },
+      "required": ["id", "name", "price", "description", "image", "category"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A cake purchase or custom order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "homeAddress": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "eventType": { "type": "string" },
+        "flavor": { "type": "string" },
+        "weight": { "type": "number" },
+        "budget": { "type": "number" },
+        "deliveryDate": { "type": "string" },
+        "messageOnCake": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "total": { "type": "number" },
+        "referenceImages": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "customerName", "phone", "deliveryAddress", "deliveryDate", "status", "paymentMethod", "total", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer feedback and star rating",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "date": { "type": "string" },
+        "image": { "type": "string" },
+        "approved": { "type": "boolean" }
+      },
+      "required": ["id", "name", "rating", "comment", "date", "approved"]
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "CMS and text settings for the home page banner and texts",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "value": { "type": "string" }
+      },
+      "required": ["key", "value"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A live dynamic alert in the admin dashboard",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of all available bakery catalog items."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of custom and standard client cake orders."
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Collection of customer testimonials."
+    },
+    "/settings/{settingId}": {
+      "schema": "Setting",
+      "description": "Dynamic layout text and custom metadata configurations for Cake Magic."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Real-time popups and order notification logs."
+    }
+  }
+}
